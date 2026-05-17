@@ -1,5 +1,5 @@
 "use client";
-
+import { useRouter } from "next/navigation";
 import { Check, Eye, EyeSlash } from "@gravity-ui/icons";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -16,6 +16,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 export function Login() {
+  const router = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -26,13 +27,21 @@ export function Login() {
 
     try {
       const response = await axios.post(
-        "https://authentication-n9gk.onrender.com/api/login",
+        "http://localhost:5000/login",
         {
           email: data.email,
           password: data.password,
         },
+        {
+          withCredentials: true,
+        }
       );
-      toast.success(`Success: ${JSON.stringify(response.data)}`);
+        if (response.status==201) {
+          toast.success("Login successful");
+          router.push("/home");
+        } else {
+          toast.error("Login failed");
+        }
     } catch (error) {
       toast.error(`Error: ${error.response?.data?.message || error.message}`);
     }

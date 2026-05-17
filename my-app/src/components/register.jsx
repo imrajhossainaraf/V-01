@@ -1,5 +1,5 @@
 "use client";
-
+import { useRouter } from "next/navigation";
 import { Check } from "@gravity-ui/icons";
 import Link from "next/link";
 import axios from "axios";
@@ -18,28 +18,37 @@ import { Eye, EyeSlash } from "@gravity-ui/icons";
 import { useState } from "react";
 
 export function Register() {
+  const router = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const data = {};
+    
     formData.forEach((value, key) => {
       data[key] = value.toString();
     });
 
     try {
-      const response = await axios.post(
-        "https://authentication-n9gk.onrender.com/api/register",
+      const response = await axios.post("http://localhost:5000/register",
         {
           email: data.email,
           password: data.password,
         },
+        {
+        withCredentials: true,
+      }
       );
-      toast.success(`Success: ${JSON.stringify(response.data)}`);
-      Router.push("/home");
-    } catch (error) {
-      toast.error(`Error: ${error.response?.data?.message || error.message}`);
-    }
-  };
+        if(response.status === 201) {
+          toast.success("Registration successful");
+          router.push("/home");
+        }else {
+          toast.error("Registration failed");
+          router.push("/register");
+        }
+      } catch (error) {
+        toast.error(`Error: ${error.response?.data?.message || error.message}`);
+      }
+    };
   const [isVisible, setIsVisible] = useState(false);
 
   return (
